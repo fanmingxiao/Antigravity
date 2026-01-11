@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐍 贪吃蛇 - Snake Game</title>
+    <meta name="description" content="经典贪吃蛇网页游戏，支持用户登录、排行榜和游戏记录">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 背景动画 -->
+        <div class="background-animation">
+            <div class="floating-snake"></div>
+            <div class="floating-snake delay-1"></div>
+            <div class="floating-snake delay-2"></div>
+        </div>
+
+        <!-- 主标题 -->
+        <header class="header">
+            <h1 class="title">
+                <span class="emoji">🐍</span>
+                <span class="text">贪吃蛇</span>
+                <span class="subtitle">Snake Game</span>
+            </h1>
+        </header>
+
+        <!-- 用户状态栏 -->
+        <div class="user-bar" id="userBar">
+            <div class="user-info" id="userInfo">
+                <span class="user-avatar">👤</span>
+                <span class="user-name" id="userName">游客</span>
+                <span class="user-best" id="userBest">最高分: 0</span>
+            </div>
+            <div class="user-actions">
+                <button class="btn btn-outline" id="btnLogin" onclick="showAuthModal('login')">登录</button>
+                <button class="btn btn-primary" id="btnRegister" onclick="showAuthModal('register')">注册</button>
+                <button class="btn btn-danger hidden" id="btnLogout" onclick="logout()">退出</button>
+            </div>
+        </div>
+
+        <!-- 主游戏区域 -->
+        <main class="main-content">
+            <!-- 游戏面板 -->
+            <div class="game-panel">
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">当前分数</span>
+                        <span class="stat-value" id="currentScore">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">最高分</span>
+                        <span class="stat-value" id="highScore">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">等级</span>
+                        <span class="stat-value" id="gameLevel">1</span>
+                    </div>
+                </div>
+
+                <div class="game-canvas-container">
+                    <canvas id="gameCanvas" width="400" height="400"></canvas>
+                    <div class="game-overlay hidden" id="gameOverlay">
+                        <div class="overlay-content">
+                            <h2 id="overlayTitle">准备开始</h2>
+                            <p id="overlayMessage">按 空格键 或点击开始</p>
+                            <button class="btn btn-glow" id="btnStart" onclick="startGame()">开始游戏</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-controls">
+                    <p class="control-hint">🎮 使用 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 控制方向</p>
+                    <!-- 移动端控制按钮 -->
+                    <div class="mobile-controls">
+                        <button class="control-btn" onclick="changeDirection('up')">↑</button>
+                        <div class="control-row">
+                            <button class="control-btn" onclick="changeDirection('left')">←</button>
+                            <button class="control-btn" onclick="changeDirection('down')">↓</button>
+                            <button class="control-btn" onclick="changeDirection('right')">→</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 排行榜面板 -->
+            <div class="leaderboard-panel">
+                <h2 class="panel-title">🏆 排行榜</h2>
+                <div class="leaderboard-list" id="leaderboardList">
+                    <div class="loading">加载中...</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="loadLeaderboard()">刷新</button>
+            </div>
+        </main>
+
+        <!-- 登录/注册弹窗 -->
+        <div class="modal hidden" id="authModal">
+            <div class="modal-backdrop" onclick="hideAuthModal()"></div>
+            <div class="modal-content">
+                <button class="modal-close" onclick="hideAuthModal()">×</button>
+                <h2 class="modal-title" id="modalTitle">登录</h2>
+                
+                <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group">
+                        <label for="inputUsername">用户名</label>
+                        <input type="text" id="inputUsername" placeholder="请输入用户名" required minlength="2">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputPassword">密码</label>
+                        <input type="password" id="inputPassword" placeholder="请输入密码" required minlength="4">
+                    </div>
+                    <div class="form-error hidden" id="formError"></div>
+                    <button type="submit" class="btn btn-primary btn-block" id="btnSubmit">登录</button>
+                </form>
+                
+                <div class="modal-footer">
+                    <p id="authSwitch">
+                        还没有账号？ <a href="#" onclick="switchAuthMode()">立即注册</a>
+                    </p>
+                    <button class="btn btn-ghost" onclick="playAsGuest()">🎮 以游客身份玩</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏结束弹窗 -->
+        <div class="modal hidden" id="gameOverModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content game-over-content">
+                <h2 class="modal-title">游戏结束</h2>
+                <div class="game-over-score">
+                    <span class="score-label">最终得分</span>
+                    <span class="score-value" id="finalScore">0</span>
+                </div>
+                <div class="game-over-message" id="gameOverMessage"></div>
+                <div class="game-over-actions">
+                    <button class="btn btn-glow" onclick="restartGame()">再来一局</button>
+                    <button class="btn btn-outline" onclick="hideGameOverModal()">返回</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
